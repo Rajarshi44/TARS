@@ -29,6 +29,7 @@ export function MessageList({
   const [isAtBottom, setIsAtBottom] = useState(true);
   const [hasNewMessages, setHasNewMessages] = useState(false);
   const prevMessageCountRef = useRef(messages.length);
+  const prevConversationIdRef = useRef(conversationId);
 
   // Mark conversation as read when viewing
   useEffect(() => {
@@ -52,10 +53,16 @@ export function MessageList({
 
   // Auto-scroll logic
   useEffect(() => {
-    if (messages.length === 0) return;
+    const isConversationChange = prevConversationIdRef.current !== conversationId;
+    prevConversationIdRef.current = conversationId;
 
-    const isInitialLoad = prevMessageCountRef.current === 0;
-    const hasNewMessage = messages.length > prevMessageCountRef.current;
+    if (messages.length === 0) {
+      prevMessageCountRef.current = 0;
+      return;
+    }
+
+    const isInitialLoad = isConversationChange || prevMessageCountRef.current === 0;
+    const hasNewMessage = !isConversationChange && messages.length > prevMessageCountRef.current;
     
     // Check if the latest message is from the current user
     const latestMessage = messages[messages.length - 1];
@@ -68,25 +75,30 @@ export function MessageList({
         }
       }, 150);
     } else if (hasNewMessage && containerRef.current) {
-      // Calculate how far we are from the bottom AFTER the new message was injected
-      const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
-      const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-      
-      // If we are within ~300px from the bottom (roughly the height of a few messages)
-      // or if we just sent the message ourselves, auto-scroll to reveal it.
-      if (distanceFromBottom < 300 || isLatestFromMe) {
-        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-        setHasNewMessages(false);
-      } else {
-        // We are scrolled significantly further up. Show the floating button.
-        setHasNewMessages(true);
-      }
+      // Use setTimeout to ensure the browser has computed the new DOM layout bounds
+      setTimeout(() => {
+        if (!containerRef.current) return;
+        
+        // Calculate how far we are from the bottom AFTER the new message was injected
+        const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
+        const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
+        
+        // If we are within ~300px from the bottom (roughly the height of a few messages)
+        // or if we just sent the message ourselves, auto-scroll to reveal it.
+        if (distanceFromBottom < 300 || isLatestFromMe) {
+          bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+          setHasNewMessages(false);
+        } else {
+          // We are scrolled significantly further up. Show the floating button.
+          setHasNewMessages(true);
+        }
+      }, 100);
     }
 
     prevMessageCountRef.current = messages.length;
   // Use messages.length instead of messages to prevent React dependency array size errors
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages.length, currentUserId]);
+  }, [messages.length, conversationId, currentUserId]);
 
   const scrollToBottom = () => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -129,14 +141,14 @@ export function MessageList({
         <div ref={bottomRef} className="h-4" />
       </div>
 
-      {/* New messages button */}
-      {hasNewMessages && (
+      {/* Scroll to bottom button */}
+      {(!isAtBottom || hasNewMessages) && (
         <button
           onClick={scrollToBottom}
           className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 bg-black/50 backdrop-blur-xl border border-cyan-500/30 text-white text-sm font-medium rounded-full shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:bg-black/60 hover:shadow-[0_0_25px_rgba(6,182,212,0.5)] transition-all animate-in slide-in-from-bottom-4 group z-20"
         >
-          <Sparkles className="h-4 w-4 text-cyan-400 group-hover:scale-110 transition-transform drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
-          <span className="drop-shadow-sm">New messages</span>
+          {hasNewMessages && <Sparkles className="h-4 w-4 text-cyan-400 group-hover:scale-110 transition-transform drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" />}
+          <span className="drop-shadow-sm">{hasNewMessages ? "New messages" : "Jump to present"}</span>
           <ChevronDown className="h-4 w-4" />
         </button>
       )}
