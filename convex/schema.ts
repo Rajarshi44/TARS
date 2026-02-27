@@ -16,6 +16,7 @@ export default defineSchema({
   conversations: defineTable({
     isGroup: v.boolean(),
     groupName: v.optional(v.string()),
+    description: v.optional(v.string()),
     groupImage: v.optional(v.string()),
     participants: v.array(v.id("users")),
     lastMessageId: v.optional(v.id("messages")),

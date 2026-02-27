@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 export function GroupCreateDialog() {
   const [open, setOpen] = useState(false);
   const [groupName, setGroupName] = useState("");
+  const [groupDescription, setGroupDescription] = useState("");
   const [selectedUsers, setSelectedUsers] = useState<Id<"users">[]>([]);
   const allUsers = useQuery(api.users.list) ?? [];
   const createGroup = useMutation(api.conversations.createGroup);
@@ -40,6 +41,7 @@ export function GroupCreateDialog() {
 
     const conversationId = await createGroup({
       name: groupName.trim(),
+      description: groupDescription.trim() || undefined,
       memberIds: selectedUsers,
     });
 
@@ -48,6 +50,7 @@ export function GroupCreateDialog() {
     // Slight delay to allow dialog animation to complete before navigating
     setTimeout(() => {
       setGroupName("");
+      setGroupDescription("");
       setSelectedUsers([]);
       router.push(`/chat/${conversationId}`);
     }, 150);
@@ -74,6 +77,12 @@ export function GroupCreateDialog() {
             placeholder="Group name"
             value={groupName}
             onChange={(e) => setGroupName(e.target.value)}
+            className="bg-black/30 border-white/10 text-white placeholder:text-zinc-500 focus-visible:ring-1 focus-visible:ring-cyan-500/50"
+          />
+          <Input
+            placeholder="Group description (optional)"
+            value={groupDescription}
+            onChange={(e) => setGroupDescription(e.target.value)}
             className="bg-black/30 border-white/10 text-white placeholder:text-zinc-500 focus-visible:ring-1 focus-visible:ring-cyan-500/50"
           />
 

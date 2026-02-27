@@ -58,6 +58,7 @@ export const createOrGet = mutation({
 export const createGroup = mutation({
   args: {
     name: v.string(),
+    description: v.optional(v.string()),
     memberIds: v.array(v.id("users")),
   },
   handler: async (ctx, args) => {
@@ -78,6 +79,7 @@ export const createGroup = mutation({
     const conversationId = await ctx.db.insert("conversations", {
       isGroup: true,
       groupName: args.name,
+      description: args.description,
       participants: allParticipants,
       lastMessageTime: Date.now(),
     });
@@ -195,9 +197,14 @@ export const get = query({
         .map((id) => ctx.db.get(id))
     );
 
+    const allParticipantsInfo = conversation.isGroup
+      ? await Promise.all(conversation.participants.map((id) => ctx.db.get(id)))
+      : undefined;
+
     return {
       ...conversation,
       otherParticipants: otherParticipants.filter(Boolean),
+      allParticipantsInfo: allParticipantsInfo?.filter(Boolean),
       currentUserId: currentUser._id,
     };
   },

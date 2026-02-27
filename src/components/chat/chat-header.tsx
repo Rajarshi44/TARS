@@ -4,6 +4,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { OnlineIndicator } from "./online-indicator";
 import { ArrowLeft, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { GroupInfoDialog } from "./group-info-dialog";
 
 interface ChatHeaderProps {
   name: string;
@@ -11,6 +13,8 @@ interface ChatHeaderProps {
   isOnline?: boolean;
   isGroup?: boolean;
   memberCount?: number;
+  description?: string;
+  participants?: any[];
 }
 
 export function ChatHeader({
@@ -19,11 +23,15 @@ export function ChatHeader({
   isOnline,
   isGroup,
   memberCount,
+  description,
+  participants = [],
 }: ChatHeaderProps) {
   const router = useRouter();
+  const [showGroupInfo, setShowGroupInfo] = useState(false);
 
   return (
-    <div className="flex items-center gap-4 px-5 py-4 bg-zinc-900/40 backdrop-blur-md border-b border-white/10 shadow-sm z-10 w-full relative">
+    <>
+      <div className="flex items-center gap-4 px-5 py-4 bg-zinc-900/40 backdrop-blur-md border-b border-white/10 shadow-sm z-10 w-full relative">
       {/* Back button - mobile only */}
       <button
         onClick={() => router.push("/chat")}
@@ -55,15 +63,37 @@ export function ChatHeader({
       </div>
 
       <div className="flex-1 min-w-0">
-        <h2 className="font-semibold text-base text-white truncate">{name}</h2>
-        <p className="text-[10px] text-cyan-100 opacity-90 font-medium tracking-wide">
-          {isGroup
-            ? `${memberCount} members`
-            : isOnline
-              ? "Online"
-              : "Offline"}
-        </p>
+        {isGroup ? (
+          <button
+            onClick={() => setShowGroupInfo(true)}
+            className="text-left hover:opacity-80 transition-opacity"
+            title="View group info"
+          >
+            <h2 className="font-semibold text-base text-white truncate">{name}</h2>
+            <p className="text-[10px] text-cyan-100 opacity-90 font-medium tracking-wide">
+              {memberCount} members
+            </p>
+          </button>
+        ) : (
+          <div>
+            <h2 className="font-semibold text-base text-white truncate">{name}</h2>
+            <p className="text-[10px] text-cyan-100 opacity-90 font-medium tracking-wide">
+              {isOnline ? "Online" : "Offline"}
+            </p>
+          </div>
+        )}
       </div>
     </div>
+
+    {isGroup && (
+      <GroupInfoDialog
+        open={showGroupInfo}
+        onOpenChange={setShowGroupInfo}
+        name={name}
+        description={description}
+        participants={participants}
+      />
+    )}
+    </>
   );
 }

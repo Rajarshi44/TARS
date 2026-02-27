@@ -52,6 +52,8 @@ export default function ConversationPage() {
         isOnline={isOnline}
         isGroup={conversation.isGroup}
         memberCount={conversation.participants.length}
+        description={conversation.description}
+        participants={conversation.allParticipantsInfo}
       />
       <MessageList
         conversationId={conversationId}
