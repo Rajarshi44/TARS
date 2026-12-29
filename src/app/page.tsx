@@ -469,6 +469,9 @@ export default function LandingPage() {
             <p className="text-sm text-zinc-500">
               © 2026 <span className="font-display font-bold text-zinc-400">TARS</span>. All rights reserved.
             </p>
+            <p className="text-sm text-zinc-500">
+              Built by <a href="https://rajarshimondal.com" className="text-zinc-400 hover:text-white transition-colors">Rajarshi Mondal</a>
+            </p>
           </div>
         </div>
       </footer>
